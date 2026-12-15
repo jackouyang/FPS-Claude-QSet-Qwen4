@@ -19,3 +19,24 @@ Source code and developer notes are in [black-horizon](black-horizon).
 - **Jack Ouyang**: concept, direction and playtesting
 - **Claude** (Anthropic): rendering, explosions, gameplay, integration and testing
 - **Qwen4** (running locally through Q-Set Studio): level, enemies, vehicles, weapon, textures, audio and physics code
+
+## How long it took
+
+**About 81 minutes of AI working time in total**, from the first prompt to the GitHub push. Qwen4's 13.6 minutes are included in that.
+
+| Stage | Time |
+|---|---|
+| Reading the prompt, then building and testing the first full version | about 60 min |
+| Aiming | about 2 min |
+| Pause key, big explosions, destructible vehicles and the Windows launcher | about 15 min |
+| Launcher test, browser fix, git, GitHub and questions | about 4 min |
+| **Total** | **about 81 min** |
+
+| | Time spent | Tokens written |
+|---|---|---|
+| **Qwen4** | 13.6 min of generating, over 12 calls | about 333,000 |
+| **Claude** | the other 67 min or so, including running and testing the game | about 167,000 |
+
+Qwen4 wrote about two thirds of the tokens in about one sixth of the time, at roughly 400 tokens per second on a local PC with an RTX 4090.
+
+Token figures are approximate and cover output only, not what the models read. Jack's own time (playing, reviewing and typing) is not counted.
