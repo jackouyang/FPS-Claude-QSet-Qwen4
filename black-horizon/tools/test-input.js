@@ -1,0 +1,17 @@
+// real input: click the menu button, then keyboard and mouse
+const S=()=>ev(()=>{const{G,P}=__bh;return{m:G.mode,x:+P.p.x.toFixed(2),y:+P.p.y.toFixed(2),z:+P.p.z.toFixed(2),yaw:+P.yaw.toFixed(3),am:P.ammo,hp:P.hp|0,fps:G.fps|0}});const say=async n=>console.log(n,JSON.stringify(await S()));
+await snap('m');await page.click('#play');await wait(1500);await ev(()=>{const a=__bh.audio,n=a.ctx.createAnalyser();n.fftSize=32768;a._brick.connect(n);window.an=n;window.lv=()=>{const t=new Float32Array(n.fftSize);n.getFloatTimeDomainData(t);const f=new Float32Array(n.frequencyBinCount);n.getFloatFrequencyData(f);const hz=a.ctx.sampleRate/n.fftSize;let lo=0,all=0;f.forEach((d,i)=>{const p=10**(d/10);all+=p;if(i*hz<110)lo+=p});return{peak:+Math.max(...t.map(Math.abs)).toFixed(2),sub:+(lo/all).toFixed(2)}};__bh.G.queue=[];__bh.G.phase='x'});
+console.log('locked',await ev(()=>!!document.pointerLockElement));await say('start');
+await page.keyboard.down('KeyW');await wait(1000);await say('walk');await page.keyboard.down('ShiftLeft');await wait(1000);await say('run');await page.keyboard.up('ShiftLeft');await page.keyboard.up('KeyW');await wait(400);
+await page.keyboard.press('Space',{delay:60});await wait(160);await say('jump');await wait(900);await say('land');
+await page.mouse.move(800,450);await page.mouse.move(900,440,{steps:5});await wait(100);await say('look');
+await page.mouse.down();await wait(420);await snap('fire');console.log('shot audio',JSON.stringify(await ev(()=>lv())));await wait(300);await page.mouse.up();await say('shot');await page.keyboard.press('KeyR');await wait(700);await snap('reload');await wait(1400);await say('reloaded');
+// collision: run into a wall for 3 s
+await ev(()=>{const P=__bh.P;P.p.set(-10,0,-4);P.yaw=1.57;P.pitch=0});await page.keyboard.down('KeyW');await wait(2500);await page.keyboard.up('KeyW');await say('wall x=-13.75');
+// shoot a real core
+await ev(()=>{const b=__bh,c=b.cores[5];window.c0=c;const a=Array.from({length:40},(_,i)=>i*.157).find(a=>{const o={x:c.p.x+Math.sin(a)*9,y:1.68,z:c.p.z+Math.cos(a)*9},d={x:-Math.sin(a),y:(c.p.y-1.68)/9.0,z:-Math.cos(a)},l=Math.hypot(d.x,d.y,d.z);d.x/=l;d.y/=l;d.z/=l;const h=b.world.ray(o,d,20);return h&&h.box&&h.box.core===c&&b.world.floorAt(o.x,o.z,0)<.3});window.aa=a;const P=b.P;P.p.set(c.p.x+Math.sin(a)*9,0,c.p.z+Math.cos(a)*9);P.yaw=a;P.pitch=Math.atan2(c.p.y-1.68,9);P.v.set(0,0,0)});await wait(600);await snap('core');
+await page.mouse.down();await wait(380);await page.mouse.up();await wait(120);await snap('boom');console.log('core live',await ev(()=>c0.live),'angle',await ev(()=>aa),'explosion audio',JSON.stringify(await ev(()=>lv())));await wait(1300);await snap('after');await say('after');
+await ev(()=>__bh.pause());await wait(700);await snap('pause');
+for(const q of ['0','1','3','2']){await page.selectOption('#q',q);await ev(()=>{document.getElementById('showfps').checked=true});await wait(1800);console.log('quality',q,await ev(()=>document.getElementById('fps').textContent+' '+__bh.pipe.w+'x'+__bh.pipe.h))}
+await page.click('#resume');await wait(500);await say('resumed');await ev(()=>{__bh.P.sh=0;__bh.P.hp=1;__bh.P.pitch=0;__bh.enemies.spawn('drone',__bh.P.p.x,__bh.P.p.z-6)});await wait(9000);await say('death test');await snap('dead');
+await page.setViewportSize({width:1920,height:1080});await wait(400);await page.click('#retry').catch(()=>console.log('no retry'));await wait(4000);await say('1080p');await snap('hd');

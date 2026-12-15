@@ -1,0 +1,7 @@
+const S=async n=>console.log(n,JSON.stringify(await ev(()=>({aim:+__bh.P.aim.toFixed(2),run:+__bh.P.run.toFixed(2),fov:+__bh.camera?.fov?.toFixed(0),m:__bh.G.mode,hint:getComputedStyle(document.getElementById('hud').lastElementChild).opacity}))));
+await snap('menu');await page.click('#play');await wait(1500);await ev(()=>{__bh.G.queue=[];__bh.G.phase='x'});await S('hip');await snap('hip');
+await page.mouse.move(800,450);await page.mouse.down({button:'right'});await wait(700);await S('hold');await snap('aim');await page.mouse.down();await wait(250);await page.mouse.up();await S('fire while aiming');await page.mouse.up({button:'right'});await wait(700);await S('released -> 0');
+await page.mouse.click(800,450,{button:'right',delay:80});await wait(700);await S('tap -> 1');await page.mouse.click(800,450,{button:'right',delay:80});await wait(700);await S('tap -> 0');
+await page.keyboard.press('KeyF');await wait(700);await S('F -> 1');await page.keyboard.press('KeyR');await wait(700);await S('reload -> 0');await wait(2200);await S('after reload -> 1');
+await page.keyboard.down('KeyW');await page.keyboard.down('ShiftLeft');await wait(700);await S('sprint -> 0, run 1');await page.keyboard.up('ShiftLeft');await page.keyboard.up('KeyW');
+await page.keyboard.press('KeyF');await wait(500);await ev(()=>__bh.pause());await wait(600);await snap('pause');await page.click('#resume');await wait(700);await S('resume -> 0');

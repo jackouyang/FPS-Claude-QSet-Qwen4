@@ -1,0 +1,1 @@
+{"version":"0.0.1","configurations":[{"name":"black-horizon","runtimeExecutable":"node","runtimeArgs":["black-horizon/tools/serve.mjs","5180"],"port":5180}]}

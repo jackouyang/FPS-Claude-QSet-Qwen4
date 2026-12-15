@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Prism Range</title><link rel="stylesheet" href="style.css"></head>
+<body>
+  <main>
+    <header><h1>Prism Range</h1><p>WASD to move. Mouse to look. Click geometric targets. Esc releases the cursor.</p></header>
+    <section class="arena" aria-label="Practice range">
+      <canvas id="arena" width="960" height="540" aria-label="First-person practice range"></canvas>
+      <output id="score" aria-label="Score">0</output>
+      <button id="start" type="button">Enter range</button>
+    </section>
+    <button id="restart" type="button">Restart</button>
+  </main>
+  <script type="module" src="game.mjs"></script>
+</body>
+</html>
