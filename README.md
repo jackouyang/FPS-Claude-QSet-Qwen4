@@ -12,7 +12,7 @@ A cinematic first-person shooter that runs in the browser (Three.js + WebGL2).
 
 [中文说明](#中文说明)
 
-**[Play it in your browser](https://jackouyang.github.io/FPS-Claude-QSet-Qwen4/black-horizon/)**: nothing to download. Best in Chrome or Edge on a computer with a mouse and a good graphics card. The first load takes about 20 seconds or more. Macs should work but have not been tested. For smooth aiming, close local AI models and other programs that use the graphics card.
+**[Play it in your browser](https://jackouyang.github.io/FPS-Claude-QSet-Qwen4/black-horizon/)**: nothing to download. Best in Chrome or Edge on a computer with a mouse and a good graphics card. The first load takes about 20 seconds or more. Also runs smoothly on a MacBook Pro with an M1 Max; other Macs have not been tested. For smooth aiming, close local AI models and other programs that use the graphics card.
 
 **Or download it (Windows):** download [BLACK-HORIZON.zip](dist/BLACK-HORIZON.zip), extract it, then double-click `START-GAME.bat`. Nothing to install. The first load takes about 20 seconds or more.
 
@@ -77,7 +77,7 @@ Token figures are approximate and cover output only, not what the models read. J
 
 # 中文说明
 
-**[在浏览器里直接玩](https://jackouyang.github.io/FPS-Claude-QSet-Qwen4/black-horizon/)**：不用下载。建议用电脑上的 Chrome 或 Edge，配鼠标和较好的显卡。首次加载约 20 秒或更久。Mac 应该可以玩，但没有测试过。想要瞄准顺畅，请先关闭本地 AI 模型等占用显卡的程序。
+**[在浏览器里直接玩](https://jackouyang.github.io/FPS-Claude-QSet-Qwen4/black-horizon/)**：不用下载。建议用电脑上的 Chrome 或 Edge，配鼠标和较好的显卡。首次加载约 20 秒或更久。在 M1 Max 的 MacBook Pro 上实测也很流畅，其他 Mac 还没有测试过。想要瞄准顺畅，请先关闭本地 AI 模型等占用显卡的程序。
 
 **也可以下载到本地（Windows）：** 下载 [BLACK-HORIZON.zip](dist/BLACK-HORIZON.zip)，完整解压后双击 `START-GAME.bat`，不用安装任何东西。首次加载约 20 秒或更久。
 
