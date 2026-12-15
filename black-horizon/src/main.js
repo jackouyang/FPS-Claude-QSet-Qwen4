@@ -10,6 +10,7 @@ import { Weapon } from './weapon.js';
 import { Enemies } from './enemies.js';
 import { Audio3D } from './audio.js';
 import { AimHint, keyTable } from './hints.js';
+import { T, put, scan, langSwitch } from './i18n.js';
 
 const $ = id => document.getElementById(id), B = document.body.classList, V3 = THREE.Vector3;
 const clamp = THREE.MathUtils.clamp, damp = THREE.MathUtils.damp, lerp = THREE.MathUtils.lerp;
@@ -31,15 +32,15 @@ Object.assign(sun.shadow.camera, { left: -46, right: 46, top: 46, bottom: -46, n
 
 const audio = new Audio3D(), world = new World();
 const A = { latch: false, t: 0, off: false }, unaim = () => { A.latch = false; };
-const hint = new AimHint($('hud')); keyTable($('startKeys')); keyTable($('pauseKeys'));
+const hint = new AimHint($('hud')); keyTable($('startKeys')); keyTable($('pauseKeys')); langSwitch($('start')); langSwitch($('pause')); scan(document.body);
 const P = { p: new V3(), v: new V3(), yaw: 0, pitch: 0, ground: true, eye: EYE, hp: 100, sh: 100, shT: 0, ammo: MAG, heat: 0, cool: 0, reload: 0, aim: 0, run: 0, crouch: 0, bob: 0, land: 0, landV: 0, step: 0, rx: 0, ry: 0, tx: 0, ty: 0, roll: 0, dead: false, lx: 0, ly: 0, fovK: 0 };
 const G = { mode: 'menu', time: 0, wave: -1, phase: 'idle', t: 0, score: 0, kills: 0, shots: 0, hits: 0, queue: [], hold: 0, sens: 1, shake: .7, stage: 0 };
 const key = {}, btn = {}, ePlayer = { pos: new V3(), vel: P.v, height: EYE, dead: false };
 const o = new V3(), d = new V3(), hitP = new V3(), hitN = new V3(), mz = new V3(), tmp = new V3(), fwd = new V3(), right = new V3(), UP = new V3(0, 1, 0);
 let pipe, fx, sky, ground, mats, level, weapon, enemies, flow, cores = [], flowT = 0, steamT = 0, colT = 0, banT = 0, hitT = 0;
 
-const say = (t, s = 2.6) => { $('banner').textContent = t; $('banner').classList.add('on'); banT = s; };
-const obj = (t, s = '') => { $('objTitle').textContent = t; $('objSub').textContent = s; };
+const say = (t, s = 2.6, ...a) => { put($('banner'), t, ...a); $('banner').classList.add('on'); banT = s; };
+const obj = (t, s = '', ...a) => { put($('objTitle'), t, ...a); put($('objSub'), s); };
 const mark = document.createElement('div'); mark.style.cssText = 'position:absolute;left:0;top:0;opacity:0;font-size:11px;letter-spacing:.15em;color:#ffb347;text-align:center;transition:opacity .3s;text-shadow:0 0 6px #000'; mark.innerHTML = '<i style="display:block;width:9px;height:9px;border:1px solid #ffb347;transform:rotate(45deg);margin:0 auto 8px"></i><span></span>';
 
 // ---- energy cores: the destructible devices that trigger the big explosion
@@ -76,7 +77,7 @@ function hurt(a, from) {
   if (P.hp <= 0) { P.hp = 0; P.dead = true; fx.trauma = 1; setTimeout(() => G.mode === 'play' && finish(false), 1500); }
 }
 function onKill(type, pos) {
-  G.kills++; G.score += PTS[type] * (1 + G.wave * .15) | 0; audio.kill(); hitmark(true); const e = document.createElement('div'); e.className = 'k'; e.textContent = `${NAME[type]}  +${PTS[type]}`; $('feed').append(e); setTimeout(() => e.remove(), 3000);
+  G.kills++; G.score += PTS[type] * (1 + G.wave * .15) | 0; audio.kill(); hitmark(true); const e = document.createElement('div'); e.className = 'k'; e.textContent = `${T(NAME[type])}  +${PTS[type]}`; $('feed').append(e); setTimeout(() => e.remove(), 3000);
   if (type !== 'drone') hurtRadius(pos, 3.5, 22);
   if (type === 'brute') { later(.3, tmp.set(pos.x + .9, pos.y + 1.2, pos.z - .5), .7, .6); later(.75, tmp.set(pos.x - .7, pos.y + .8, pos.z + .8), 1.1, 1); }
 }
@@ -125,15 +126,15 @@ function player(dt) {
   camera.updateMatrixWorld(true); camera.getWorldPosition(ePlayer.pos); ePlayer.height = P.eye; ePlayer.dead = P.dead;
 }
 
-function startWave(i) { G.wave = i; G.phase = 'fight'; G.t = 0; const w = WAVES[i]; G.queue = Object.entries(w.e).flatMap(([t, n]) => Array(n).fill(t)).sort(() => Math.random() - .5); G.total = G.queue.length; obj(w.t, '搜索并摧毁敌对机械'); say(`第 ${i + 1} 波  ${w.t}`); $('wave').textContent = `波次 ${i + 1} / ${WAVES.length}`; spawnCores(); audio.ui(); }
+function startWave(i) { G.wave = i; G.phase = 'fight'; G.t = 0; const w = WAVES[i]; G.queue = Object.entries(w.e).flatMap(([t, n]) => Array(n).fill(t)).sort(() => Math.random() - .5); G.total = G.queue.length; obj(w.t, '搜索并摧毁敌对机械'); say('第 {0} 波  {1}', 2.6, i + 1, w.t); put($('wave'), '波次 {0} / {1}', i + 1, WAVES.length); spawnCores(); audio.ui(); }
 function rules(dt) {
   G.t += dt; const L = level.relays; mark.style.opacity = 0;
   if (G.phase === 'fight') {
     if (G.queue.length && G.t > 1.2 && enemies.alive < 9) { G.t = .55; const t = G.queue.pop(), a = t === 'drone' ? level.droneSpawns : level.enemySpawns; let b = a[0], bs = -1; for (let i = 0; i < 4; i++) { const c = a[Math.random() * a.length | 0], q = Math.hypot(c.x - P.p.x, c.z - P.p.z), s = q < 16 ? q * .1 : 20 + Math.random() * 30 - q * .25; if (s > bs) { bs = s; b = c; } } enemies.spawn(t, b.x + Math.random() * 2 - 1, b.z + Math.random() * 2 - 1); }
-    const left = G.queue.length + enemies.alive; $('objSub').textContent = `剩余敌对单位 ${left}`; $('progBar').style.transform = `scaleX(${1 - left / G.total})`;
-    if (!left) { const r = WAVES[G.wave].relay; P.hp = Math.min(100, P.hp + 35); G.score += 250; if (r !== undefined) { G.phase = 'relay'; G.hold = 0; L[r].setState(1); obj(`重启能源中继 ${'ABC'[r]}`, '靠近中继并保持同步'); say('区域已清空'); } else if (G.wave === WAVES.length - 1) { G.phase = 'won'; say('地平线已恢复', 4); setTimeout(() => G.mode === 'play' && finish(true), 3200); } else { G.phase = 'rest'; G.t = 0; obj('准备迎战', '下一波正在接近'); say('区域已清空'); } }
+    const left = G.queue.length + enemies.alive; put($('objSub'), '剩余敌对单位 {0}', left); $('progBar').style.transform = `scaleX(${1 - left / G.total})`;
+    if (!left) { const r = WAVES[G.wave].relay; P.hp = Math.min(100, P.hp + 35); G.score += 250; if (r !== undefined) { G.phase = 'relay'; G.hold = 0; L[r].setState(1); obj('重启能源中继 {0}', '靠近中继并保持同步', 'ABC'[r]); say('区域已清空'); } else if (G.wave === WAVES.length - 1) { G.phase = 'won'; say('地平线已恢复', 4); setTimeout(() => G.mode === 'play' && finish(true), 3200); } else { G.phase = 'rest'; G.t = 0; obj('准备迎战', '下一波正在接近'); say('区域已清空'); } }
   } else if (G.phase === 'relay') {
-    const r = WAVES[G.wave].relay, R = L[r], q = Math.hypot(R.pos.x - P.p.x, R.pos.z - P.p.z), on = q < 4.2; G.hold = clamp(G.hold + (on ? dt / 5 : -dt / 8), 0, 1); $('progBar').style.transform = `scaleX(${G.hold})`; $('objSub').textContent = on ? `正在同步 ${G.hold * 100 | 0}%` : `距离 ${q | 0} 米`;
+    const r = WAVES[G.wave].relay, R = L[r], q = Math.hypot(R.pos.x - P.p.x, R.pos.z - P.p.z), on = q < 4.2; G.hold = clamp(G.hold + (on ? dt / 5 : -dt / 8), 0, 1); $('progBar').style.transform = `scaleX(${G.hold})`; on ? put($('objSub'), '正在同步 {0}%', G.hold * 100 | 0) : put($('objSub'), '距离 {0} 米', q | 0);
     tmp.copy(R.pos).setY(R.pos.y + 1.2).project(camera); if (tmp.z < 1) { mark.style.opacity = 1; mark.style.transform = `translate(${clamp((tmp.x * .5 + .5) * innerWidth, 40, innerWidth - 40) - 20}px,${clamp((.5 - tmp.y * .5) * innerHeight, 70, innerHeight - 120)}px)`; mark.lastChild.textContent = `${q | 0} m`; }
     if (G.hold >= 1) { R.setState(2); G.score += 500; audio.reload(2); fx.arc(R.pos); G.phase = 'rest'; G.t = 0; obj('中继已上线', '侦测到新的敌对信号'); say('中继已上线'); }
   } else if (G.phase === 'rest' && G.t > 5) startWave(G.wave + 1);
@@ -153,7 +154,7 @@ function reset() {
 const lock = (n = 8) => { const r = $('gl').requestPointerLock?.(); r?.catch?.(() => { if (n > 0) setTimeout(() => G.mode === 'play' && !document.pointerLockElement && lock(n - 1), 250); }); };
 function go(fresh) { audio.init(); audio.freeze(false); unaim(); btn[2] = false; if (fresh) reset(); G.mode = 'play'; B.add('started', 'playing'); B.remove('paused', 'ended'); lock(); }
 function pause() { if (G.mode !== 'play') return; G.mode = 'pause'; B.add('paused'); B.remove('playing'); audio.freeze(true); document.exitPointerLock?.(); }
-function finish(win) { G.mode = 'end'; B.add('ended'); B.remove('playing'); document.exitPointerLock?.(); $('endT').textContent = win ? '任务完成' : '信号中断'; $('endS').textContent = `得分 ${G.score}   击毁 ${G.kills}   命中率 ${G.shots ? (G.hits / G.shots * 100 | 0) : 0}%   到达第 ${G.wave + 1} 波`; }
+function finish(win) { G.mode = 'end'; B.add('ended'); B.remove('playing'); document.exitPointerLock?.(); put($('endT'), win ? '任务完成' : '信号中断'); put($('endS'), '得分 {0}   击毁 {1}   命中率 {2}%   到达第 {3} 波', G.score, G.kills, G.shots ? (G.hits / G.shots * 100 | 0) : 0, G.wave + 1); }
 
 let last = 0, fT = 0, fN = 0, ms = 0;
 function frame(t) {
@@ -178,7 +179,7 @@ function step(dt) {
 }
 function quality(q) { pipe.setQuality(q); fx.q = QUALITY[q].parts; fx.resize(); }
 async function boot() {
-  const t0 = performance.now(), L = async t => { (window.__boot ||= []).push([t, performance.now() - t0 | 0]); $('loading').textContent = t; await next(); await next(); }; $('play').disabled = true;
+  const t0 = performance.now(), L = async t => { (window.__boot ||= []).push([t, performance.now() - t0 | 0]); put($('loading'), t); await next(); await next(); }; $('play').disabled = true;
   await L('生成材质'); mats = createMaterials(renderer, 2); await L('构建天空'); sky = new Sky(renderer, scene, SUN); ground = makeGround(scene);
   await L('搭建工业区'); level = buildLevel(scene, mats, world, 2); flow = new Flow(world, 50);
   await L('编译特效'); pipe = new Pipeline(renderer, scene, camera, sun); fx = new FX({ renderer, scene, camera, pipeline: pipe, audio, ground, isWater: puddleAt }); fx.resize();
@@ -196,4 +197,4 @@ async function boot() {
   window.__bh = { G, P, fx, pipe, enemies, world, level, cores, camera, scene, renderer, weapon, audio, flow, go, step, key, btn, blowCore, fire, finish, pause, quality, startWave };
   await L(''); $('play').disabled = false; requestAnimationFrame(t => { last = t; frame(t); });
 }
-boot().catch(e => { console.error(e); $('loading').textContent = '启动失败：' + e.message; });
+boot().catch(e => { console.error(e); put($('loading'), '启动失败：{0}', e.message); });
