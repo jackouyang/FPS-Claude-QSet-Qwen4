@@ -46,9 +46,13 @@ Ready to use: copy [docs/CLAUDE-architect.md](../docs/CLAUDE-architect.md) into 
 
 ## Authors
 
-- **Jack Ouyang**: concept, direction and playtesting
+- **Jack Ouyang**: direction, feature ideas and playtesting
 - **Claude** (Anthropic): rendering, explosions, gameplay, integration and testing
 - **Qwen4** (running locally through Q-Set Studio): level, enemies, vehicles, weapon, textures, audio and physics code
+
+## Credits
+
+The original game prompt, including the BLACK HORIZON name and concept, comes from [零度博客 (Freedidi)](https://www.freedidi.com/26331.html), posted on 13 December 2026. It is linked here rather than reproduced; all rights to it belong to its author.
 
 ## How long it took
 
@@ -121,9 +125,13 @@ Token figures are approximate and cover output only, not what the models read. J
 
 ## 作者
 
-- **Jack Ouyang**：创意、方向与试玩
+- **Jack Ouyang**：方向、功能建议与试玩
 - **Claude**（Anthropic）：渲染、爆炸、玩法、整合与测试
 - **Qwen4**（通过 Q-Set Studio 本地运行）：关卡、敌人、载具、武器、贴图、音频与物理代码
+
+## 致谢
+
+最初的游戏提示词，包括 BLACK HORIZON（黑色地平线）这个名字和创意，来自[零度博客（Freedidi）](https://www.freedidi.com/26331.html)2026 年 12 月 13 日的文章。这里只附链接，不转载原文，其权利归原作者所有。
 
 ## 用时
 
