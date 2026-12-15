@@ -19,3 +19,9 @@
 开发工具：`tools/qwen.mjs`（Qwen 直写文件）、`tools/shot.cjs`（Edge 自动测试和截图，需先启动服务器）、`tools/test-*.js`（测试场景）、`tools/raytest.mjs`（射线检测对照）。调试对象是 `window.__bh`。
 
 已知限制：SSR 只作用于地面；没有针对远处模型的多级网格，只有细节分块隐藏；玻璃被击中后出现裂纹和碎片，但整块不会碎掉。
+
+## Authors
+
+- **Jack Ouyang**: concept, direction and playtesting
+- **Claude** (Anthropic): rendering, explosions, gameplay, integration and testing
+- **Qwen4** (running locally through Q-Set Studio): level, enemies, vehicles, weapon, textures, audio and physics code
