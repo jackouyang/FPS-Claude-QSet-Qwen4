@@ -2,6 +2,8 @@
 My 1st FPS game by Claude-Qwen4 locally through Q-Set Studio
 
 
+**Claude is the architect. A local Qwen4 is the programmer.** This project shows how to make them work together, and [how to instruct Claude](#how-to-instruct-claude) to do it.
+
 ## BLACK HORIZON 黑色地平线
 
 A cinematic first-person shooter that runs in the browser (Three.js + WebGL2).
@@ -16,6 +18,26 @@ A cinematic first-person shooter that runs in the browser (Three.js + WebGL2).
 
 Source code and developer notes are in [black-horizon](black-horizon).
 
+## What this project shows
+
+This project is a working example of two models sharing one job:
+
+- **Claude is the architect, the brain.** It plans the modules, writes short exact specs, writes the hardest parts, runs the game, finds the bugs and decides what is good enough.
+- **Qwen4 is the programmer.** It runs locally through Q-Set Studio and turns each spec into a complete file quickly, with no cloud tokens used for that code.
+
+Qwen4 wrote about three quarters of the game's code by size. It was fast, and most files ran after small fixes, but not everything was right the first time. Testing found serious mistakes, such as silent audio and shots that hit nothing. The second one came partly from a vague spec. The quality comes from the pair: exact specs, fast code, then real testing.
+
+### How to instruct Claude
+
+1. **Set the roles.** "You are the architect. Delegate bulk code to my local model. Spend as few of your own tokens as possible."
+2. **Say what is unlimited.** "The local model is free. Call it as often as you like." Without this, Claude may ration it.
+3. **Describe the result, not the steps.** Say what it should look, sound and feel like, what matters most, and what is not acceptable.
+4. **Ask for proof.** "Run it, test it with real input, look at the screenshots, and tell me what you did not test."
+5. **Keep generated code out of the chat.** The local model should write straight to disk. Claude reads only the parts it needs.
+6. **Start a new session for each phase.** Here Claude wrote about 190,000 tokens but re-read more than 22 million cached ones, because one long conversation was sent again with every request. A short handoff note and a fresh session would have saved the most.
+
+Ready to use: copy [docs/CLAUDE-architect.md](docs/CLAUDE-architect.md) into your project as `CLAUDE.md`. The script that sends specs to the local model is [black-horizon/tools/qwen.mjs](black-horizon/tools/qwen.mjs), and the real specs are in [black-horizon/specs](black-horizon/specs).
+
 ## Authors
 
 - **Jack Ouyang**: concept, direction and playtesting
@@ -24,7 +46,7 @@ Source code and developer notes are in [black-horizon](black-horizon).
 
 ## How long it took
 
-**About 81 minutes of AI working time in total**, from the first prompt to the GitHub push. Qwen4's 13.6 minutes are included in that.
+**About 91 minutes of AI working time in total**, from the first prompt to this version of the README. Qwen4's 13.6 minutes are included in that.
 
 | Stage | Time |
 |---|---|
@@ -32,14 +54,16 @@ Source code and developer notes are in [black-horizon](black-horizon).
 | Aiming | about 2 min |
 | Pause key, big explosions, destructible vehicles and the Windows launcher | about 15 min |
 | Launcher test, browser fix, git, GitHub and questions | about 4 min |
-| **Total** | **about 81 min** |
+| English version and bilingual documents | about 7 min |
+| This guide | about 3 min |
+| **Total** | **about 91 min** |
 
 | | Time spent | Tokens written |
 |---|---|---|
-| **Qwen4** | 13.6 min of generating, over 12 calls | about 333,000 |
-| **Claude** | the other 67 min or so, including running and testing the game | about 167,000 |
+| **Qwen4** | 13.6 min of generating, over 17 calls | about 335,000 |
+| **Claude** | the other 77 min or so, including running and testing the game | about 190,000 |
 
-Qwen4 wrote about two thirds of the tokens in about one sixth of the time, at roughly 400 tokens per second on a local PC with an RTX 4090.
+Qwen4 wrote nearly two thirds of the tokens in about one seventh of the time, at roughly 400 tokens per second on a local PC with an RTX 4090.
 
 Token figures are approximate and cover output only, not what the models read. Jack's own time (playing, reviewing and typing) is not counted.
 
@@ -53,6 +77,26 @@ Token figures are approximate and cover output only, not what the models read. J
 
 源码和开发说明在 [black-horizon](black-horizon) 文件夹里。
 
+## 这个项目想展示什么
+
+这个项目是一个实际运行的示例，展示了两个模型如何协作完成同一项任务：
+
+- **Claude 是架构师，是大脑。** 它负责规划模块、编写简短精确的规格、完成最难的部分、运行游戏、发现 bug 并判断什么程度算够用。
+- **Qwen4 是程序员。** 它通过 Q-Set Studio 在本地运行，能快速地将每个规格转化为完整的文件，且这些代码不消耗云端 tokens。
+
+按代码量计算，Qwen4 编写了大约四分之三的游戏代码。速度很快，大多数文件只需小幅修改即可运行，但并非所有代码一次就写对。测试阶段发现了严重问题，比如完全没有声音和射击无法命中目标。后者部分源于规格描述不够清晰。最终的质量来自这套配合：精确的规格、快速的代码生成、然后进行实际测试。
+
+### 怎样给 Claude 下指令
+
+1. **明确角色分工。** "你是架构师。把大量代码工作交给我的本地模型。尽量用最少的自身 tokens 完成任务。"
+2. **说明哪些资源不受限。** "本地模型是免费的，你想调用多少次就调用多少次。"如果不这样说，Claude 可能会节省着用。
+3. **描述结果，而非步骤。** 告诉它最终应该看起来怎样、听起来怎样、手感怎样，什么最重要，什么不能接受。
+4. **要求验证。** "运行它，用真实输入测试，看截图，然后告诉我哪些你没有测试到。"
+5. **不要让生成的代码出现在对话中。** 本地模型应该直接写入磁盘。Claude 只读取它需要的部分。
+6. **每个阶段开一个新会话。** 在这个项目中，Claude 大约写了 190,000 tokens，但重新读取了超过 2200 万个缓存 tokens，因为一个长对话在每次请求时都会被完整发送一遍。用一份简短的交接说明加上新会话，能节省最多。
+
+开箱即用：将 [docs/CLAUDE-architect.zh.md](docs/CLAUDE-architect.zh.md) 复制到你的项目中作为 `CLAUDE.md`。向本地模型发送规格的脚本在 [black-horizon/tools/qwen.mjs](black-horizon/tools/qwen.mjs)，实际的规格文件在 [black-horizon/specs](black-horizon/specs)。
+
 ## 作者
 
 - **Jack Ouyang**：创意、方向与试玩
@@ -61,7 +105,7 @@ Token figures are approximate and cover output only, not what the models read. J
 
 ## 用时
 
-**AI 工作总时长约 81 分钟**，从第一条 prompt 到推送到 GitHub。其中包含 Qwen4 的 13.6 分钟。
+**AI 工作总时长约 91 分钟**，从第一条 prompt 到这一版 README。其中包含 Qwen4 的 13.6 分钟。
 
 | 阶段 | 用时 |
 |---|---|
@@ -69,13 +113,15 @@ Token figures are approximate and cover output only, not what the models read. J
 | 瞄准功能 | 约 2 分钟 |
 | 暂停键、大爆炸、可破坏载具和 Windows 启动器 | 约 15 分钟 |
 | 启动器测试、浏览器修复、git、GitHub 以及答疑 | 约 4 分钟 |
-| **合计** | **约 81 分钟** |
+| 英文版和双语文档 | 约 7 分钟 |
+| 这份指南 | 约 3 分钟 |
+| **合计** | **约 91 分钟** |
 
 | | 耗时 | 输出 tokens |
 |---|---|---|
-| **Qwen4** | 生成 13.6 分钟，共 12 次调用 | 约 333,000 |
-| **Claude** | 其余约 67 分钟，包括运行和测试游戏 | 约 167,000 |
+| **Qwen4** | 生成 13.6 分钟，共 17 次调用 | 约 335,000 |
+| **Claude** | 其余约 77 分钟，包括运行和测试游戏 | 约 190,000 |
 
-Qwen4 用约六分之一的时间写出了约三分之二的 tokens，在一台配备 RTX 4090 的本地 PC 上速度约为每秒 400 tokens。
+Qwen4 用约七分之一的时间写出了将近三分之二的 tokens，在一台配备 RTX 4090 的本地 PC 上速度约为每秒 400 tokens。
 
 token 数据为估算值，且仅统计输出，不包含模型读取的内容。Jack 本人投入的时间（游玩、审阅和打字）未计入。
