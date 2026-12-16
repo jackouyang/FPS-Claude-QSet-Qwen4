@@ -4,8 +4,8 @@ const hold=async(k,ms)=>{await page.keyboard.down(k);await wait(ms);await page.k
 await snap('menu');await page.focus('#play');await page.keyboard.press('Enter');await wait(1500);await ev(()=>{__bh.G.queue=[];__bh.G.phase='x';__bh.enemies.clear()});await L('started by Enter, 0 shots');
 await hold('ArrowLeft',500);await L('left: yaw up');await hold('ArrowRight',500);await L('right: yaw back');await hold('ArrowUp',400);await L('up: pitch up');await hold('ArrowDown',400);await L('down: pitch back');
 await hold('Enter',500);await L('Enter: shots up, still play');await page.keyboard.press('KeyF');await wait(600);await L('F: aim 1');
-// drone slightly off the crosshair, held still
-const put=()=>ev(()=>{const b=__bh,P=b.P;b.enemies.clear();P.hp=1e6;P.pitch=0;P.yaw=b.level.spawn.yaw;const a=P.yaw+.07;b.enemies.spawn('drone',P.p.x-Math.sin(a)*12,P.p.z-Math.cos(a)*12);window.k0=b.G.kills});
+// drone about 4 degrees off the crosshair, inside the assist cone
+const put=()=>ev(()=>{const b=__bh,P=b.P;b.enemies.clear();P.hp=1e6;P.pitch=.06;P.yaw=b.level.spawn.yaw;const a=P.yaw+.07;b.enemies.spawn('drone',P.p.x-Math.sin(a)*12,P.p.z-Math.cos(a)*12);window.k0=b.G.kills});
 const err=()=>ev(()=>{const b=__bh,e=b.enemies.list.find(e=>!e.dead);if(!e)return 'dead';const c=b.camera.position,dx=e.pos.x-c.x,dz=e.pos.z-c.z;let d=Math.atan2(-dx,-dz)-b.P.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));return +d.toFixed(3)});
 await put();await wait(200);console.log('yaw error before',await err());await page.keyboard.down('Enter');for(let i=0;i<6;i++){await wait(500);console.log(' firing',await err())}await page.keyboard.up('Enter');await snap('keyfire');console.log('kills',await ev(()=>__bh.G.kills-window.k0));
 await page.keyboard.press('KeyP');await wait(400);await L('P: pause');await snap('pause');await page.keyboard.press('KeyP');await wait(600);await L('P: play');
