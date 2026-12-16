@@ -2,7 +2,7 @@
 
 # BLACK HORIZON
 
-**[Play it in your browser](https://jackouyang.github.io/FPS-Claude-QSet-Qwen4/black-horizon/)**: nothing to download. Best in Chrome or Edge on a computer with a mouse and a good graphics card. The first load takes about 20 seconds or more. Also runs smoothly on a MacBook Pro with an M1 Max; other Macs have not been tested. For smooth aiming, close local AI models and other programs that use the graphics card.
+**[Play it in your browser](https://jackouyang.github.io/FPS-Claude-QSet-Qwen4/black-horizon/)**: nothing to download. Best in Chrome or Edge on a computer with a mouse and a good graphics card. The first load takes about 20 seconds or more. Also runs at about 120 FPS on High on a MacBook Pro with an M1 Max; other Macs have not been tested. For smooth aiming, close local AI models and other programs that use the graphics card.
 
 During development you can also run `node tools/serve.mjs` from this directory and open http://localhost:5180 in Chrome or Edge. The first load takes about 20 seconds (generating materials, compiling shaders). No dependencies need to be installed, and no network connection is required.
 
@@ -83,7 +83,7 @@ Token figures are approximate and cover output only, not what the models read. J
 
 # 中文说明
 
-**[在浏览器里直接玩](https://jackouyang.github.io/FPS-Claude-QSet-Qwen4/black-horizon/)**：不用下载。建议用电脑上的 Chrome 或 Edge，配鼠标和较好的显卡。首次加载约 20 秒或更久。在 M1 Max 的 MacBook Pro 上实测也很流畅，其他 Mac 还没有测试过。想要瞄准顺畅，请先关闭本地 AI 模型等占用显卡的程序。
+**[在浏览器里直接玩](https://jackouyang.github.io/FPS-Claude-QSet-Qwen4/black-horizon/)**：不用下载。建议用电脑上的 Chrome 或 Edge，配鼠标和较好的显卡。首次加载约 20 秒或更久。在 M1 Max 的 MacBook Pro 上用"高"画质实测约 120 FPS，其他 Mac 还没有测试过。想要瞄准顺畅，请先关闭本地 AI 模型等占用显卡的程序。
 
 开发时也可以在本目录执行 `node tools/serve.mjs`，用 Chrome 或 Edge 打开 http://localhost:5180 。首次加载约 20 秒（生成材质、编译着色器）。不需要安装依赖，也不联网。
 
