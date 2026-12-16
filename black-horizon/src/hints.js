@@ -33,9 +33,9 @@ export function keyTable(host) {
 
   const pairs = [
     { key: 'WASD', label: '移动', amber: false },
-    { key: '鼠标移动', label: '转动视角', amber: false },
-    { key: '左键', label: '射击', amber: false },
-    { key: '右键 / F', label: '瞄准', amber: true },
+    { key: '鼠标 / 方向键', label: '转动视角', amber: false },
+    { key: '鼠标左键 / Enter', label: '射击', amber: false },
+    { key: '鼠标右键 / F', label: '瞄准', amber: true },
     { key: 'Shift', label: '奔跑', amber: false },
     { key: '空格', label: '跳跃', amber: false },
     { key: 'Ctrl / C', label: '下蹲', amber: false },
@@ -64,7 +64,7 @@ export function keyTable(host) {
 
   const note = document.createElement('div');
   note.className = 'kh-kt-note';
-  note.textContent = '按住右键瞄准，松开恢复；轻点右键或按 F 可锁定瞄准';
+  note.textContent = '按住鼠标右键瞄准，松开恢复；轻点右键或按 F 可锁定瞄准';
   wrap.appendChild(note);
 
   host.appendChild(wrap);
@@ -78,7 +78,7 @@ export class AimHint {
 
     const cap1 = document.createElement('span');
     cap1.className = 'kh-ah-cap';
-    cap1.textContent = '右键';
+    cap1.textContent = '鼠标右键';
 
     const text1 = document.createElement('span');
     text1.className = 'kh-ah-text';

@@ -10,6 +10,7 @@ import { Weapon } from './weapon.js';
 import { Enemies } from './enemies.js';
 import { Audio3D } from './audio.js';
 import { AimHint, keyTable } from './hints.js';
+import { KeyAim } from './keyaim.js';
 import { T, put, scan, langSwitch } from './i18n.js';
 
 const $ = id => document.getElementById(id), B = document.body.classList, V3 = THREE.Vector3;
@@ -31,6 +32,7 @@ const sun = new THREE.DirectionalLight(0xffa566, 8); sun.castShadow = true; sun.
 Object.assign(sun.shadow.camera, { left: -46, right: 46, top: 46, bottom: -46, near: 1, far: 190 }); scene.add(sun, sun.target, new THREE.HemisphereLight(0x8fa6c4, 0x2a221c, .8));
 
 const audio = new Audio3D(), world = new World();
+const keyAim = new KeyAim(), foes = [], look = {}, turn = {}, eyeP = new V3(), los = new V3(), trigger = () => !!(btn[0] || key.Enter || key.NumpadEnter);
 const A = { latch: false, t: 0, off: false }, unaim = () => { A.latch = false; };
 const hint = new AimHint($('hud')); keyTable($('startKeys')); keyTable($('pauseKeys')); langSwitch($('start')); langSwitch($('pause')); scan(document.body);
 const P = { p: new V3(), v: new V3(), yaw: 0, pitch: 0, ground: true, eye: EYE, hp: 100, sh: 100, shT: 0, ammo: MAG, heat: 0, cool: 0, reload: 0, aim: 0, run: 0, crouch: 0, bob: 0, land: 0, landV: 0, step: 0, rx: 0, ry: 0, tx: 0, ty: 0, roll: 0, dead: false, lx: 0, ly: 0, fovK: 0 };
@@ -96,10 +98,19 @@ function fire() {
 }
 function reload() { if (P.reload > 0 || P.ammo === MAG || P.dead) return; P.reload = 1.75; weapon.startReload(1.75); audio.reload(0); P.rs = 0; $('reload').classList.add('on'); }
 
+const seesFoe = t => { los.set(t.x - eyeP.x, t.y - eyeP.y, t.z - eyeP.z); const n = los.length(), w = world.ray(eyeP, los.divideScalar(n), n); return !w || w.t > n - t.r; };
+// arrow keys turn the view; gentle aim assist while the keyboard is in use
+function keyLook(dt) {
+  turn.left = !!key.ArrowLeft; turn.right = !!key.ArrowRight; turn.up = !!key.ArrowUp; turn.down = !!key.ArrowDown; turn.fire = !!(key.Enter || key.NumpadEnter);
+  camera.getWorldPosition(eyeP); look.x = eyeP.x; look.y = eyeP.y; look.z = eyeP.z; look.yaw = P.yaw; look.pitch = P.pitch; look.aim = P.aim; look.sens = G.sens;
+  let n = 0; for (const e of enemies.list) if (!e.dead) { const t = foes[n] || (foes[n] = {}); n++; t.x = e.pos.x; t.y = e.pos.y + e.sphereY; t.z = e.pos.z; t.r = e.sphereR; t.ref = e; } foes.length = n;
+  const r = keyAim.update(dt, turn, look, foes, seesFoe); P.yaw += r.yaw; P.pitch = clamp(P.pitch + r.pitch, -1.5, 1.5); P.lx -= r.yaw; P.ly -= r.pitch;
+}
 function player(dt) {
+  if (!P.dead) keyLook(dt);
   const c = k => key[k] ? 1 : 0; let f = c('KeyW') - c('KeyS'), s = c('KeyD') - c('KeyA'); if (P.dead) f = s = 0; const l = Math.hypot(f, s) || 1; f /= l; s /= l;
   const low = (key.ControlLeft || key.KeyC) && !P.dead, head = world.ceilAt(P.p.x, P.p.z, P.p.y + .9) - P.p.y; P.crouch = damp(P.crouch, low || head < 1.75 ? 1 : 0, 11, dt);
-  const aim = (btn[2] || A.latch) && P.reload <= 0 && !P.dead; P.aim = damp(P.aim, aim ? 1 : 0, 13, dt); if (P.aim > .9) hint.done(); else if (!P.dead) hint.show(); const run = key.ShiftLeft && f > .3 && !aim && P.crouch < .4 && !btn[0] && P.reload <= 0; P.run = damp(P.run, run ? 1 : 0, 9, dt);
+  const aim = (btn[2] || A.latch) && P.reload <= 0 && !P.dead; P.aim = damp(P.aim, aim ? 1 : 0, 13, dt); if (P.aim > .9) hint.done(); else if (!P.dead) hint.show(); const run = key.ShiftLeft && f > .3 && !aim && P.crouch < .4 && !trigger() && P.reload <= 0; P.run = damp(P.run, run ? 1 : 0, 9, dt);
   const sp = lerp(lerp(4.3, 7.1, P.run), 2.1, P.crouch) * lerp(1, .62, P.aim), sy = Math.sin(P.yaw), cy = Math.cos(P.yaw), tx = (-sy * f + cy * s) * sp, tz = (-cy * f - sy * s) * sp;
   const ac = P.ground ? (f || s ? 11 : 9) : 2.2; P.v.x = damp(P.v.x, tx, ac, dt); P.v.z = damp(P.v.z, tz, ac, dt);
   if (key.Space && P.ground && !P.dead && P.crouch < .6) { P.v.y = 5.5; P.ground = false; key.Space = false; P.landV += .6; }
@@ -111,7 +122,7 @@ function player(dt) {
   const st = Math.floor(P.bob / Math.PI); if (st !== P.step && mv > .25) { P.step = st; const wet = P.p.y < .05 && puddleAt(P.p.x, P.p.z); audio.step(wet ? 'water' : P.p.y > .5 ? 'metal' : 'concrete', P.run > .5); if (wet) ground.ripple(P.p.x - cy * .15 * (st % 2 ? 1 : -1), P.p.z, .45); }
   P.landV += (-P.land * 170 - P.landV * 21) * dt; P.land += P.landV * dt;
   // recoil target + recovery
-  P.rx = damp(P.rx, P.tx, 34, dt); P.ry = damp(P.ry, P.ty, 34, dt); P.tx = damp(P.tx, 0, 7, dt); P.ty = damp(P.ty, 0, btn[0] ? 3.6 : 8, dt); P.roll = damp(P.roll, 0, 10, dt); P.fovK = damp(P.fovK, 0, 18, dt);
+  P.rx = damp(P.rx, P.tx, 34, dt); P.ry = damp(P.ry, P.ty, 34, dt); P.tx = damp(P.tx, 0, 7, dt); P.ty = damp(P.ty, 0, trigger() ? 3.6 : 8, dt); P.roll = damp(P.roll, 0, 10, dt); P.fovK = damp(P.fovK, 0, 18, dt);
   P.eye = P.dead ? damp(P.eye, .35, 4, dt) : lerp(EYE, 1.05, P.crouch); const b = mv * lerp(1, .25, P.aim) * .75, T = G.time;
   camera.position.set(P.p.x, P.p.y + P.eye + P.land + Math.sin(P.bob * 2) * .02 * b * (1 + P.run * .8) + Math.sin(T * 1.6) * .004, P.p.z); camera.position.x += cy * Math.sin(P.bob) * .018 * b; camera.position.z -= sy * Math.sin(P.bob) * .018 * b;
   const q = fx.trauma * fx.trauma * G.shake, N = (a, z) => Math.sin(T * a + z) * .6 + Math.sin(T * a * 1.73 + z * 2.1) * .4;
@@ -119,7 +130,7 @@ function player(dt) {
   const fov = lerp(lerp(76, 83, P.run), 50, P.aim) + P.fovK * .8 + fx.kick * 2.5 * G.shake; if (Math.abs(fov - camera.fov) > .01) { camera.fov = damp(camera.fov, fov, 14, dt); camera.updateProjectionMatrix(); }
   P.cool -= dt; P.heat = Math.max(0, P.heat - dt * .75);
   if (P.reload > 0) { P.reload -= dt; if (P.rs === 0 && P.reload < 1.2) { P.rs = 1; audio.reload(1); } if (P.rs === 1 && P.reload < .32) { P.rs = 2; audio.reload(2); } if (P.reload <= 0) { P.ammo = MAG; $('reload').classList.remove('on'); } }
-  else if (btn[0] && P.cool <= 0 && !P.dead) { if (P.ammo > 0) fire(); else { audio.empty(); P.cool = .3; reload(); } }
+  else if (trigger() && P.cool <= 0 && !P.dead) { if (P.ammo > 0) fire(); else { audio.empty(); P.cool = .3; reload(); } }
   P.shT -= dt; if (P.shT <= 0 && !P.dead) P.sh = Math.min(100, P.sh + 24 * dt);
   weapon.setAmmo(P.ammo, MAG); weapon.setHeat(P.heat); weapon.group.visible = !P.dead;
   weapon.update(dt, { speed: Math.min(1, mv), run: P.run, aim: P.aim, crouch: P.crouch, air: !P.ground, lookX: P.lx, lookY: P.ly, bobPhase: P.bob, time: T, landKick: P.land }); P.lx = P.ly = 0;
@@ -152,7 +163,7 @@ function reset() {
 }
 // browsers refuse to re-capture the mouse for about a second after Esc, so keep trying
 const lock = (n = 8) => { const r = $('gl').requestPointerLock?.(); r?.catch?.(() => { if (n > 0) setTimeout(() => G.mode === 'play' && !document.pointerLockElement && lock(n - 1), 250); }); };
-function go(fresh) { audio.init(); audio.freeze(false); unaim(); btn[2] = false; if (fresh) reset(); G.mode = 'play'; B.add('started', 'playing'); B.remove('paused', 'ended'); lock(); }
+function go(fresh) { audio.init(); audio.freeze(false); unaim(); btn[2] = key.Enter = key.NumpadEnter = false; keyAim.reset(); if (fresh) reset(); G.mode = 'play'; B.add('started', 'playing'); B.remove('paused', 'ended'); lock(); }
 function pause() { if (G.mode !== 'play') return; G.mode = 'pause'; B.add('paused'); B.remove('playing'); audio.freeze(true); document.exitPointerLock?.(); }
 function finish(win) { G.mode = 'end'; B.add('ended'); B.remove('playing'); document.exitPointerLock?.(); put($('endT'), win ? '任务完成' : '信号中断'); put($('endS'), '得分 {0}   击毁 {1}   命中率 {2}%   到达第 {3} 波', G.score, G.kills, G.shots ? (G.hits / G.shots * 100 | 0) : 0, G.wave + 1); }
 
@@ -188,15 +199,15 @@ async function boot() {
   for (let i = 0; i < 50; i++) for (const c of level.smokeColumns) fx.column(c, i * .62); $('hud').append(mark); P.p.set(level.spawn.x, 0, level.spawn.z); P.yaw = level.spawn.yaw;
   await L('预热着色器'); const far = new V3(level.spawn.x, 1, level.spawn.z - 9); enemies.spawn('drone', far.x, far.z); enemies.spawn('strider', far.x + 2, far.z); enemies.spawn('brute', far.x - 3, far.z); fx.explosion(far, .2); for (const m of ['metal', 'glass', 'water', 'dirt', 'concrete']) fx.impact(m, far, UP); fx.trauma = 0; step(.016); weapon.group.visible = true; pipe.render(.016, fx.lights); enemies.clear(); fx.clear(); for (let i = 0; i < 50; i++) for (const c of level.smokeColumns) fx.column(c, i * .62); weapon.group.visible = false;
   addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); pipe.resize(innerWidth, innerHeight); fx.resize(); });
-  addEventListener('keydown', e => { if (G.mode === 'play' && (e.ctrlKey || ['Space', 'Tab'].includes(e.code))) e.preventDefault(); if (!e.repeat) key[e.code] = true; if (e.code === 'KeyR' && G.mode === 'play') reload(); if (e.code === 'KeyF' && G.mode === 'play' && !e.repeat) A.latch = !A.latch; if (e.code === 'ShiftLeft') unaim(); if (e.code === 'Escape') pause(); if (e.code === 'KeyP' && !e.repeat) G.mode === 'pause' ? go(false) : pause(); }); addEventListener('keyup', e => key[e.code] = false);
+  addEventListener('keydown', e => { if (G.mode === 'play' && (e.ctrlKey || /^(Space|Tab|Enter|NumpadEnter|Arrow.*)$/.test(e.code))) e.preventDefault(); if (!e.repeat) key[e.code] = true; if (e.code === 'KeyR' && G.mode === 'play') reload(); if (e.code === 'KeyF' && G.mode === 'play' && !e.repeat) A.latch = !A.latch; if (e.code === 'ShiftLeft') unaim(); if (e.code === 'Escape') pause(); if (e.code === 'KeyP' && !e.repeat) G.mode === 'pause' ? go(false) : pause(); }); addEventListener('keyup', e => key[e.code] = false);
   addEventListener('mousedown', e => { if (G.mode !== 'play') return; if (!document.pointerLockElement) lock(); btn[e.button] = true; if (e.button === 2) { A.off = A.latch; A.latch = false; A.t = performance.now(); } }); addEventListener('mouseup', e => { if (e.button === 2 && btn[2] && !A.off && G.mode === 'play' && performance.now() - A.t < 220) A.latch = true; btn[e.button] = false; }); addEventListener('contextmenu', e => e.preventDefault()); addEventListener('blur', () => { unaim(); btn[0] = btn[2] = false; for (const k in key) key[k] = false; });
   // W is next to the close-tab shortcuts (Cmd+W, Ctrl+W): ask before leaving a running game
   addEventListener('beforeunload', e => { if (G.mode === 'play' || G.mode === 'pause') { e.preventDefault(); e.returnValue = ''; } });
-  addEventListener('mousemove', e => { if (G.mode !== 'play' || !document.pointerLockElement || P.dead) return; const k = .0021 * G.sens * lerp(1, .62, P.aim), x = clamp(e.movementX, -300, 300) * k, y = clamp(e.movementY, -300, 300) * k; P.yaw -= x; P.pitch = clamp(P.pitch - y, -1.5, 1.5); P.lx += x; P.ly += y; });
+  addEventListener('mousemove', e => { if (G.mode !== 'play' || !document.pointerLockElement || P.dead) return; if (Math.abs(e.movementX) + Math.abs(e.movementY) > 2) keyAim.mouse(); const k = .0021 * G.sens * lerp(1, .62, P.aim), x = clamp(e.movementX, -300, 300) * k, y = clamp(e.movementY, -300, 300) * k; P.yaw -= x; P.pitch = clamp(P.pitch - y, -1.5, 1.5); P.lx += x; P.ly += y; });
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && G.mode === 'play') pause(); });
   $('play').onclick = () => go(true); $('resume').onclick = () => go(false); $('again').onclick = $('retry').onclick = () => go(true); $('q').onchange = e => quality(+e.target.value);
   for (const [i, b] of [['vm', 'master'], ['vs', 'sfx'], ['va', 'ambient']]) $(i).oninput = e => audio.setVolume(b, +e.target.value); $('sens').oninput = e => G.sens = +e.target.value; $('shake').oninput = e => G.shake = +e.target.value; $('mb').onchange = e => pipe.motion = e.target.checked ? 1 : 0;
-  window.__bh = { G, P, fx, pipe, enemies, world, level, cores, camera, scene, renderer, weapon, audio, flow, go, step, key, btn, blowCore, fire, finish, pause, quality, startWave };
+  window.__bh = { keyAim, G, P, fx, pipe, enemies, world, level, cores, camera, scene, renderer, weapon, audio, flow, go, step, key, btn, blowCore, fire, finish, pause, quality, startWave };
   await L(''); $('play').disabled = false; requestAnimationFrame(t => { last = t; frame(t); });
 }
 boot().catch(e => { console.error(e); put($('loading'), '启动失败：{0}', e.message); });
