@@ -10,7 +10,7 @@ const EN = {
   '黄蜂无人机': 'Hornet drone', '步行者': 'Strider', '重型步行者': 'Heavy strider',
   '搜索并摧毁敌对机械': 'Find and destroy hostile machines', '第 {0} 波  {1}': 'Wave {0}: {1}', '波次 {0} / {1}': 'Wave {0} / {1}', '剩余敌对单位 {0}': 'Hostiles left: {0}',
   '重启能源中继 {0}': 'Restart power relay {0}', '靠近中继并保持同步': 'Stay close to the relay to sync', '区域已清空': 'Area clear', '地平线已恢复': 'Horizon restored', '准备迎战': 'Get ready', '下一波正在接近': 'The next wave is approaching',
-  '正在同步 {0}%': 'Syncing {0}%', '距离 {0} 米': 'Distance {0} m', '中继已上线': 'Relay online', '侦测到新的敌对信号': 'New hostile signals detected',
+  '正在同步 {0}%': 'Syncing {0}%', '前往中继 {0}，在旁边站 5 秒': 'Go to relay {0} and stand next to it for 5 seconds', '前往中继 {0}：从装卸台北端的台阶上去，进门后在中继旁站 5 秒': 'Go to relay {0}: take the steps at the north end of the loading dock, go in, and stand next to it for 5 seconds', '距离 {0} 米 · 从装卸台北端的台阶上去': 'Distance {0} m · take the steps at the north end of the loading dock', '距离 {0} 米': 'Distance {0} m', '中继已上线': 'Relay online', '侦测到新的敌对信号': 'New hostile signals detected',
   '任务完成': 'MISSION COMPLETE', '信号中断': 'SIGNAL LOST', '得分 {0}   击毁 {1}   命中率 {2}%   到达第 {3} 波': 'Score {0}   Kills {1}   Accuracy {2}%   Reached wave {3}',
   '生成材质': 'Generating materials', '构建天空': 'Building the sky', '搭建工业区': 'Building the district', '编译特效': 'Compiling effects', '预热着色器': 'Warming up shaders', '启动失败：{0}': 'Could not start: {0}'
 };

@@ -44,9 +44,9 @@ const key = {}, btn = {}, ePlayer = { pos: new V3(), vel: P.v, height: EYE, dead
 const o = new V3(), d = new V3(), hitP = new V3(), hitN = new V3(), mz = new V3(), tmp = new V3(), fwd = new V3(), right = new V3(), UP = new V3(0, 1, 0);
 let pipe, fx, sky, ground, mats, level, weapon, enemies, flow, cores = [], flowT = 0, steamT = 0, colT = 0, banT = 0, hitT = 0;
 
-const say = (t, s = 2.6, ...a) => { put($('banner'), t, ...a); $('banner').classList.add('on'); banT = s; };
+const say = (t, s = 2.6, ...a) => { $('banner').classList.remove('tip'); put($('banner'), t, ...a); $('banner').classList.add('on'); banT = s; };
 const obj = (t, s = '', ...a) => { put($('objTitle'), t, ...a); put($('objSub'), s); };
-const mark = document.createElement('div'); mark.style.cssText = 'position:absolute;left:0;top:0;opacity:0;font-size:11px;letter-spacing:.15em;color:#ffb347;text-align:center;transition:opacity .3s;text-shadow:0 0 6px #000'; mark.innerHTML = '<i style="display:block;width:9px;height:9px;border:1px solid #ffb347;transform:rotate(45deg);margin:0 auto 8px"></i><span></span>';
+const mark = document.createElement('div'); mark.style.cssText = 'position:absolute;left:0;top:0;opacity:0;font-size:14px;font-weight:600;letter-spacing:.12em;color:#ffb347;text-align:center;white-space:nowrap;transition:opacity .3s;text-shadow:0 0 6px #000,0 0 2px #000'; mark.innerHTML = '<i style="display:block;width:16px;height:16px;border:2px solid #ffb347;background:rgba(255,179,71,.25);transform:rotate(45deg);margin:0 auto 10px;box-shadow:0 0 10px #ffb347"></i><span></span>';
 
 // ---- energy cores: the destructible devices that trigger the big explosion
 function makeCoreParts() {
@@ -140,16 +140,22 @@ function player(dt) {
   camera.updateMatrixWorld(true); camera.getWorldPosition(ePlayer.pos); ePlayer.height = P.eye; ePlayer.dead = P.dead;
 }
 
+function relaySay(r) { say(r === 1 ? '前往中继 {0}：从装卸台北端的台阶上去，进门后在中继旁站 5 秒' : '前往中继 {0}，在旁边站 5 秒', 4.5, 'ABC'[r]); $('banner').classList.add('tip'); }
 function startWave(i) { G.wave = i; G.phase = 'fight'; G.t = 0; const w = WAVES[i]; G.queue = Object.entries(w.e).flatMap(([t, n]) => Array(n).fill(t)).sort(() => Math.random() - .5); G.total = G.queue.length; obj(w.t, '搜索并摧毁敌对机械'); say('第 {0} 波  {1}', 2.6, i + 1, w.t); put($('wave'), '波次 {0} / {1}', i + 1, WAVES.length); spawnCores(); audio.ui(); }
 function rules(dt) {
   G.t += dt; const L = level.relays; mark.style.opacity = 0;
   if (G.phase === 'fight') {
     if (G.queue.length && G.t > 1.2 && enemies.alive < 9) { G.t = .55; const t = G.queue.pop(), a = t === 'drone' ? level.droneSpawns : level.enemySpawns; let b = a[0], bs = -1; for (let i = 0; i < 4; i++) { const c = a[Math.random() * a.length | 0], q = Math.hypot(c.x - P.p.x, c.z - P.p.z), s = q < 16 ? q * .1 : 20 + Math.random() * 30 - q * .25; if (s > bs) { bs = s; b = c; } } enemies.spawn(t, b.x + Math.random() * 2 - 1, b.z + Math.random() * 2 - 1); }
     const left = G.queue.length + enemies.alive; put($('objSub'), '剩余敌对单位 {0}', left); $('progBar').style.transform = `scaleX(${1 - left / G.total})`;
-    if (!left) { const r = WAVES[G.wave].relay; P.hp = Math.min(100, P.hp + 35); G.score += 250; if (r !== undefined) { G.phase = 'relay'; G.hold = 0; L[r].setState(1); obj('重启能源中继 {0}', '靠近中继并保持同步', 'ABC'[r]); say('区域已清空'); } else if (G.wave === WAVES.length - 1) { G.phase = 'won'; say('地平线已恢复', 4); setTimeout(() => G.mode === 'play' && finish(true), 3200); } else { G.phase = 'rest'; G.t = 0; obj('准备迎战', '下一波正在接近'); say('区域已清空'); } }
+    if (!left) { const r = WAVES[G.wave].relay; P.hp = Math.min(100, P.hp + 35); G.score += 250; if (r !== undefined) { G.phase = 'relay'; G.hold = 0; G.nag = 20; G.relayT = 0; L[r].setState(1); obj('重启能源中继 {0}', '靠近中继并保持同步', 'ABC'[r]); say('区域已清空'); setTimeout(() => G.phase === 'relay' && relaySay(r), 2600); } else if (G.wave === WAVES.length - 1) { G.phase = 'won'; say('地平线已恢复', 4); setTimeout(() => G.mode === 'play' && finish(true), 3200); } else { G.phase = 'rest'; G.t = 0; obj('准备迎战', '下一波正在接近'); say('区域已清空'); } }
   } else if (G.phase === 'relay') {
-    const r = WAVES[G.wave].relay, R = L[r], q = Math.hypot(R.pos.x - P.p.x, R.pos.z - P.p.z), on = q < 4.2; G.hold = clamp(G.hold + (on ? dt / 5 : -dt / 8), 0, 1); $('progBar').style.transform = `scaleX(${G.hold})`; on ? put($('objSub'), '正在同步 {0}%', G.hold * 100 | 0) : put($('objSub'), '距离 {0} 米', q | 0);
-    tmp.copy(R.pos).setY(R.pos.y + 1.2).project(camera); if (tmp.z < 1) { mark.style.opacity = 1; mark.style.transform = `translate(${clamp((tmp.x * .5 + .5) * innerWidth, 40, innerWidth - 40) - 20}px,${clamp((.5 - tmp.y * .5) * innerHeight, 70, innerHeight - 120)}px)`; mark.lastChild.textContent = `${q | 0} m`; }
+    const r = WAVES[G.wave].relay, R = L[r], q = Math.hypot(R.pos.x - P.p.x, R.pos.z - P.p.z), on = q < 4.2; G.hold = clamp(G.hold + (on ? dt / 5 : -dt / 8), 0, 1); $('progBar').style.transform = `scaleX(${G.hold})`; on ? put($('objSub'), '正在同步 {0}%', G.hold * 100 | 0) : r === 1 && q > 6 ? put($('objSub'), '距离 {0} 米 · 从装卸台北端的台阶上去', q | 0) : put($('objSub'), '距离 {0} 米', q | 0);
+    if (on || q < 8) G.nag = 20; else if ((G.nag -= dt) <= 0) { G.nag = 20; relaySay(r); }
+    // marker: on screen over the relay; when it is off screen or behind, pinned to the nearest edge with an arrow
+    tmp.copy(R.pos).setY(R.pos.y + 1.2).project(camera); let mx = tmp.x, my = tmp.y; const back = tmp.z >= 1; if (back) { mx = -mx; my = -my; } const out = back || Math.abs(mx) > .92 || Math.abs(my) > .85;
+    if (out) { const k = 1 / Math.max(Math.abs(mx) / .92, Math.abs(my) / .85, 1e-3); mx *= k; my *= k; if (back && Math.abs(mx) < .5) { mx = mx < 0 ? -.92 : .92; } }
+    mark.style.opacity = on ? .5 : 1; mark.style.transform = `translate(${clamp((mx * .5 + .5) * innerWidth, 60, innerWidth - 60) - 40}px,${clamp((.5 - my * .5) * innerHeight, 70, innerHeight - 120)}px)`;
+    mark.lastChild.textContent = `${out ? (mx < 0 ? '◀ ' : '') : ''}${'ABC'[r]} · ${q | 0} m${out && mx >= 0 ? ' ▶' : ''}`;
     if (G.hold >= 1) { R.setState(2); G.score += 500; audio.reload(2); fx.arc(R.pos); G.phase = 'rest'; G.t = 0; obj('中继已上线', '侦测到新的敌对信号'); say('中继已上线'); }
   } else if (G.phase === 'rest' && G.t > 5) startWave(G.wave + 1);
 }
