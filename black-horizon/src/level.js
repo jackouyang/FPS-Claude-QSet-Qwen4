@@ -165,14 +165,14 @@ export function buildLevel(scene,mats,world,quality){
   function put(a,mat,x,z,detail){if(a.p.some(Number.isNaN))console.error('NaN prop '+mat+' '+new Error().stack.split('\n').slice(2,4).join('|'));B.add(a,mat,x,z,detail);}
 
   /* ---------------- wall with openings ---------------- */
-  function wall(mat,from,to,height,th,openings){
+  function wall(mat,from,to,height,th,openings,base=0){ // base: height the wall starts at
     const dx=to[0]-from[0],dz=to[1]-from[1],L=Math.hypot(dx,dz)||0.001;
     const ux=dx/L,uz=dz/L,ry=Math.atan2(-uz,ux),nx=-uz,nz=ux;
     const P=(t,y,off)=>[from[0]+ux*t+nx*off,y,from[1]+uz*t+nz*off];
     const seg=(t0,t1,y0,y1)=>{
       if(t1-t0<=0.002||y1-y0<=0.002)return;
       const t=(t0+t1)/2;
-      box(mat,from[0]+ux*t,y0,from[1]+uz*t,t1-t0,y1-y0,th,{ry,collide:true});
+      box(mat,from[0]+ux*t,base+y0,from[1]+uz*t,t1-t0,y1-y0,th,{ry,collide:true});
     };
     const ops=(openings||[]).slice().sort((a,b)=>a.t-b.t);
     let cur=0;
@@ -522,19 +522,19 @@ export function buildLevel(scene,mats,world,quality){
   for(let z=FZ0;z<=FZ1;z+=5.5)pil.push(z);
   // west wall
   wall('brick',[FX0,FZ0],[FX0,FZ1],6,0.5,[]);
-  wall('corrugated',[FX0,FZ0],[FX0,FZ1],FH-6,0.4,[]);
+  wall('corrugated',[FX0,FZ0],[FX0,FZ1],FH-6,0.4,[],6);
   // north / south walls
   wall('brick',[FX0,FZ0],[FX1,FZ0],6,0.5,[{t:15,w:5,y0:0,y1:5,type:'door'}]);
-  wall('corrugated',[FX0,FZ0],[FX1,FZ0],FH-6,0.4,[]);
+  wall('corrugated',[FX0,FZ0],[FX1,FZ0],FH-6,0.4,[],6);
   wall('brick',[FX0,FZ1],[FX1,FZ1],6,0.5,
     [{t:6,w:5,y0:0,y1:5,type:'door'},{t:15,w:5,y0:0,y1:5,type:'door'},{t:24,w:5,y0:0,y1:5,type:'door'},
      {t:10.5,w:2.2,y0:2.2,y1:4.4,type:'window'},{t:19.5,w:2.2,y0:2.2,y1:4.4,type:'window'}]);
-  wall('corrugated',[FX0,FZ1],[FX1,FZ1],FH-6,0.4,[]);
+  wall('corrugated',[FX0,FZ1],[FX1,FZ1],FH-6,0.4,[],6);
   // east wall (street side) with big doors + windows
   wall('brick',[FX1,FZ0],[FX1,FZ1],6,0.5,
     [{t:8,w:5,y0:0,y1:5,type:'door'},{t:22,w:5,y0:0,y1:5,type:'door'},
      {t:3.5,w:2.4,y0:2.4,y1:4.6,type:'window'},{t:15,w:2.4,y0:2.4,y1:4.6,type:'window'},{t:29,w:2.4,y0:2.4,y1:4.6,type:'window'}]);
-  wall('corrugated',[FX1,FZ0],[FX1,FZ1],FH-6,0.4,[]);
+  wall('corrugated',[FX1,FZ0],[FX1,FZ1],FH-6,0.4,[],6);
   // pilasters
   for(const z of pil){
     box('concrete',FX0+0.35,0,z,0.7,6.4,0.9,{collide:true});
