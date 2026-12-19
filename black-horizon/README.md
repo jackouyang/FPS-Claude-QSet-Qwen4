@@ -9,6 +9,7 @@ During development you can also run `node tools/serve.mjs` from this directory a
 Double-click `START-GAME.bat` to launch (uses built-in Windows components, nothing to install). Do not close the black console window while playing.
 
 Controls: P or Esc to pause, P to resume - WASD to move - Shift to sprint - Space to jump - Ctrl or C to crouch - Mouse or arrow keys to look - Left click or Enter to shoot - Hold right click to aim (tap it, or press F, to stay aimed) - R to recharge.
+New to shooters? Press P and set Difficulty to Beginner: enemies move at half speed, shoot half as often and hit much softer.
 No mouse? Arrow keys, Enter and F are enough to play; a gentle aim assist helps while you use the keyboard.
 Shooting energy cores, abandoned vehicles, and storage tanks will cause explosions. These can chain-react and also damage you.
 
@@ -91,6 +92,7 @@ Token figures are approximate and cover output only, not what the models read. J
 双击 `START-GAME.bat` 即可启动（Windows 自带组件，无需安装）；玩的时候不要关黑色窗口。
 
 操作：P 或 Esc 暂停，P 继续 · WASD 移动 · Shift 奔跑 · Space 跳跃 · Ctrl 或 C 下蹲 · 鼠标或方向键转视角 · 鼠标左键或 Enter 射击 · 按住鼠标右键瞄准（轻点右键或按 F 锁定） · R 补充。
+刚上手？按 P，把难度调到“新手”：敌人速度减半，开火次数减半，伤害也小得多。
 没有鼠标也能玩：方向键转视角，Enter 射击，F 瞄准；用键盘时有轻微的辅助瞄准。
 射击能源核心、废弃车辆和储罐会引爆，可连锁，也会伤到自己。
 

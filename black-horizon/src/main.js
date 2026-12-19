@@ -33,6 +33,9 @@ Object.assign(sun.shadow.camera, { left: -46, right: 46, top: 46, bottom: -46, n
 
 const audio = new Audio3D(), world = new World();
 const keyAim = new KeyAim(), foes = [], look = {}, turn = {}, eyeP = new V3(), los = new V3(), trigger = () => !!(btn[0] || key.Enter || key.NumpadEnter);
+// difficulty 0..4: enemy speed, time between shots, bullet damage, chance and length of a drone's dodge
+const DIFF = [['新手', .5, 2, .4, .15, .8], ['简单', .72, 1.45, .65, .5, .9], ['普通', 1, 1, 1, 1, 1], ['较难', 1.12, .85, 1.15, 1, 1.15], ['困难', 1.25, .75, 1.3, 1, 1.3]];
+function setDiff(i) { i = clamp(Math.round(+i), 0, 4); if (isNaN(i)) i = 2; const [n, speed, cool, dmg, evade, evadeT] = DIFF[i]; Object.assign(enemies.diff, { speed, cool, dmg, evade, evadeT }); G.diff = i; $('diff').value = i; put($('diffV'), n); try { localStorage.setItem('bh-diff', i); } catch { } }
 const A = { latch: false, t: 0, off: false }, unaim = () => { A.latch = false; };
 const hint = new AimHint($('hud')); keyTable($('startKeys')); keyTable($('pauseKeys')); langSwitch($('start')); langSwitch($('pause')); scan(document.body);
 const P = { p: new V3(), v: new V3(), yaw: 0, pitch: 0, ground: true, eye: EYE, hp: 100, sh: 100, shT: 0, ammo: MAG, heat: 0, cool: 0, reload: 0, aim: 0, run: 0, crouch: 0, bob: 0, land: 0, landV: 0, step: 0, rx: 0, ry: 0, tx: 0, ty: 0, roll: 0, dead: false, lx: 0, ly: 0, fovK: 0 };
@@ -206,7 +209,8 @@ async function boot() {
   addEventListener('mousemove', e => { if (G.mode !== 'play' || !document.pointerLockElement || P.dead) return; if (Math.abs(e.movementX) + Math.abs(e.movementY) > 2) keyAim.mouse(); const k = .0021 * G.sens * lerp(1, .62, P.aim), x = clamp(e.movementX, -300, 300) * k, y = clamp(e.movementY, -300, 300) * k; P.yaw -= x; P.pitch = clamp(P.pitch - y, -1.5, 1.5); P.lx += x; P.ly += y; });
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && G.mode === 'play') pause(); });
   $('play').onclick = () => go(true); $('resume').onclick = () => go(false); $('again').onclick = $('retry').onclick = () => go(true); $('q').onchange = e => quality(+e.target.value);
-  for (const [i, b] of [['vm', 'master'], ['vs', 'sfx'], ['va', 'ambient']]) $(i).oninput = e => audio.setVolume(b, +e.target.value); $('sens').oninput = e => G.sens = +e.target.value; $('shake').oninput = e => G.shake = +e.target.value; $('mb').onchange = e => pipe.motion = e.target.checked ? 1 : 0;
+  for (const [i, b] of [['vm', 'master'], ['vs', 'sfx'], ['va', 'ambient']]) $(i).oninput = e => audio.setVolume(b, +e.target.value); $('sens').oninput = e => G.sens = +e.target.value; $('diff').oninput = e => setDiff(e.target.value); let d0 = 2; try { d0 = localStorage.getItem('bh-diff') ?? 2; } catch { } setDiff(d0);
+  for (const id of ['vm', 'vs', 'va', 'sens', 'shake']) $(id).addEventListener('input', e => { const v = +e.target.value; $(id + 'V').textContent = v >= 1 ? v.toFixed(2) : v.toFixed(2).replace(/^0/, ''); }); $('shake').oninput = e => G.shake = +e.target.value; $('mb').onchange = e => pipe.motion = e.target.checked ? 1 : 0;
   window.__bh = { keyAim, G, P, fx, pipe, enemies, world, level, cores, camera, scene, renderer, weapon, audio, flow, go, step, key, btn, blowCore, fire, finish, pause, quality, startWave };
   await L(''); $('play').disabled = false; requestAnimationFrame(t => { last = t; frame(t); });
 }

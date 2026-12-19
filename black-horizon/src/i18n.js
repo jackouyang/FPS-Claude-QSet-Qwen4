@@ -2,7 +2,7 @@
 const EN = {
   '黑色地平线': 'Industrial District Seven', '暴雨停歇，第七工业区失联七十二小时。重启三座中继，活着离开。': 'The storm has passed. District Seven has been silent for seventy-two hours. Restart the three relays and get out alive.',
   '进入行动': 'START MISSION', '护盾': 'SHIELD', '生命': 'HEALTH', '能量': 'ENERGY', '补充中': 'RECHARGING', 'P 暂停': 'P  PAUSE', '暂停': 'PAUSED', '继续（P）': 'RESUME (P)', '重新开始': 'RESTART', '重新部署': 'REDEPLOY',
-  '画质': 'Graphics', '低': 'Low', '中': 'Medium', '高': 'High', '极致': 'Ultra', '总音量': 'Master volume', '音效': 'Effects', '环境': 'Ambience', '鼠标灵敏度': 'Mouse sensitivity', '镜头震动': 'Camera shake', '动态模糊': 'Motion blur', '性能监视': 'Show FPS',
+  '画质': 'Graphics', '低': 'Low', '中': 'Medium', '高': 'High', '极致': 'Ultra', '总音量': 'Master volume', '音效': 'Effects', '环境': 'Ambience', '鼠标灵敏度': 'Mouse sensitivity', '难度': 'Difficulty', '新手': 'Beginner', '简单': 'Easy', '普通': 'Normal', '较难': 'Hard', '困难': 'Very hard', '镜头震动': 'Camera shake', '动态模糊': 'Motion blur', '性能监视': 'Show FPS',
   '移动': 'Move', '鼠标 / 方向键': 'Mouse / Arrows', '转动视角': 'Look', '鼠标左键 / Enter': 'Left click / Enter', '射击': 'Fire', '鼠标右键 / F': 'Right click / F', '瞄准': 'Aim', '奔跑': 'Sprint', '空格': 'Space', '跳跃': 'Jump', '下蹲': 'Crouch', '补充能量': 'Recharge', '暂停 / 继续': 'Pause / resume',
   '按住鼠标右键瞄准，松开恢复；轻点右键或按 F 可锁定瞄准': 'Hold right click to aim. Tap it, or press F, to stay aimed.', '鼠标右键': 'Right click', '按住瞄准': 'hold to aim', '锁定瞄准': 'toggle aim',
   '清除所有敌对信号': 'Clear all hostile signals', '第七工业区': 'District Seven', '波次 1': 'Wave 1', '正在初始化引擎…': 'Starting engine…',

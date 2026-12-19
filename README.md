@@ -16,7 +16,7 @@ A cinematic first-person shooter that runs in the browser (Three.js + WebGL2).
 
 **Or download it (Windows):** download [BLACK-HORIZON.zip](dist/BLACK-HORIZON.zip), extract it, then double-click `START-GAME.bat`. Nothing to install. The first load takes about 20 seconds or more.
 
-**Controls:** WASD to move, mouse or arrow keys to look, left click or Enter to fire, hold right click or press F to aim, P to pause. Switch between 中文 and English on the start or pause screen.
+**Controls:** WASD to move, mouse or arrow keys to look, left click or Enter to fire, hold right click or press F to aim, P to pause. New players: press P and set Difficulty to Beginner. Switch between 中文 and English on the start or pause screen.
 
 Source code and developer notes are in [black-horizon](black-horizon).
 
@@ -81,7 +81,7 @@ Token figures are approximate and cover output only, not what the models read. J
 
 **也可以下载到本地（Windows）：** 下载 [BLACK-HORIZON.zip](dist/BLACK-HORIZON.zip)，完整解压后双击 `START-GAME.bat`，不用安装任何东西。首次加载约 20 秒或更久。
 
-**操作：** WASD 移动，鼠标或方向键转视角，鼠标左键或 Enter 射击，按住鼠标右键或按 F 瞄准，P 暂停。在开始或暂停界面可以切换中文和 English。
+**操作：** WASD 移动，鼠标或方向键转视角，鼠标左键或 Enter 射击，按住鼠标右键或按 F 瞄准，P 暂停。新手可以按 P，把难度调到“新手”。在开始或暂停界面可以切换中文和 English。
 
 源码和开发说明在 [black-horizon](black-horizon) 文件夹里。
 

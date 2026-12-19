@@ -348,6 +348,7 @@ export class Enemies {
     this.onKill = o.onKill || function () { };
     this.onPlayerHit = o.onPlayerHit || function () { };
     this.list = [];
+    this.diff = { speed: 1, cool: 1, dmg: 1, evade: 1, evadeT: 1 }; // difficulty multipliers, set by main.js
     this.debris = [];
     this.tex = makeTextures();
     this.M = makeMaterials(this.tex);
@@ -587,7 +588,7 @@ export class Enemies {
       this.fx.sparks(point, sB, 8, 1.2);
     }
     if (e.hp <= 0) { this._kill(e); return; }
-    if (e.type === 'drone') { e.state = 'evade'; e.evadeT = 0.7; e.evadeDir = Math.random() < 0.5 ? 1 : -1; }
+    if (e.type === 'drone' && Math.random() < this.diff.evade) { e.state = 'evade'; e.evadeT = 0.7 * this.diff.evadeT; e.evadeDir = Math.random() < 0.5 ? 1 : -1; }
     else if (e.state === 'patrol' || e.state === 'search' || e.state === 'suspicious') {
       e.state = 'chase'; e.searchT = 5;
       if (this.audio) this.audio.alert(e.pos);
@@ -765,7 +766,7 @@ export class Enemies {
     sD.set(e.pos.x, e.pos.y, e.pos.z);
     const h = this.world.ray(sD, sC, 3.0);
     if (h) { sE.set(-sC.z, 0, sC.x).multiplyScalar(e.orbitDir); sB.addScaledVector(sE, 1.5).normalize(); }
-    const spd = e.speed * (e.state === 'attack' ? 0.8 : 1);
+    const spd = e.speed * this.diff.speed * (e.state === 'attack' ? 0.8 : 1);
     sB.multiplyScalar(spd);
     e.stuck = e.sees ? 0 : Math.hypot(e.vel.x, e.vel.z) < 1.2 ? Math.min(3, (e.stuck || 0) + dt) : Math.max(0, (e.stuck || 0) - dt * 0.3);
     const hy = Math.max(2.2, Math.min(4.5, P.y + 1.2)) + e.stuck * 2 + Math.sin(time * 1.4 + e.bob) * 0.28;
@@ -814,7 +815,7 @@ export class Enemies {
     const facing = Math.cos(e.yaw - Math.atan2(dx, dz));
     const detect = e.sees && dist < e.view && (facing > -0.1 || dist < 12);
 
-    let mvx = 0, mvz = 0, moving = false, speed = e.speed;
+    let mvx = 0, mvz = 0, moving = false, speed = e.speed * this.diff.speed;
 
     switch (e.state) {
       case 'patrol': {
@@ -858,7 +859,7 @@ export class Enemies {
             if (e.tele <= 0) {
               this._fire(e, player);
               if (e.burst > 1) { e.burst--; e.tele = 0.18; }
-              else { e.burst = 0; e.tele = 0; e.fireT = e.cool * (0.8 + Math.random() * 0.5); }
+              else { e.burst = 0; e.tele = 0; e.fireT = e.cool * this.diff.cool * (0.8 + Math.random() * 0.5); }
             }
           } else {
             e.fireT -= dt;
@@ -1052,7 +1053,7 @@ export class Enemies {
     sC.z += (Math.random() - 0.5) * spread * 2;
     sC.normalize();
     sA.addScaledVector(sC, 0.35);
-    this._spawnProj(sA, sC, e.dmg);
+    this._spawnProj(sA, sC, e.dmg * this.diff.dmg);
     this.fx.muzzle(sA, sC, 0xffa040);
     if (this.audio) this.audio.enemyShot(sA);
   }
